@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 订阅真实成本计算器</title>
+<meta name="description" content="算清 AI 订阅的真实到手成本：地区价格、汇率、虚拟卡手续费、跨境费、续费余额。算法公开，核心计算永久免费。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AI 订阅真实成本计算器">
+<meta property="og:description" content="标价不是到手价：73 个热门平台预设，算清汇率、虚拟卡手续费、跨境费和续费余额。算法公开，核心计算永久免费。">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='%235eead4' font-family='Arial' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#0b0e13;--card:#141922;--card2:#10141c;--text:#f2f4f8;--muted:#98a2b3;--accent:#5eead4;--accent2:#a3e635;--border:#232b3a;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(900px 420px at 50% -120px,rgba(94,234,212,.14),transparent 60%),var(--bg);color:var(--text)}
+main{max-width:960px;margin:0 auto;padding:36px 18px 60px}
+.badge{display:inline-block;font-size:12px;color:var(--accent);border:1px solid rgba(94,234,212,.4);border-radius:999px;padding:4px 10px;margin-bottom:14px}
+h1{font-size:34px;line-height:1.2;margin:0 0 10px;letter-spacing:-.02em}
+.sub{color:var(--muted);line-height:1.7;margin:0 0 26px;max-width:680px}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+@media(max-width:720px){.grid{grid-template-columns:1fr}h1{font-size:28px}}
+.card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.result{position:sticky;top:18px}
+label{display:block;font-size:13px;color:var(--muted);margin:16px 0 6px}
+label:first-child{margin-top:0}
+input,select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--text);font-size:16px;outline:none}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(94,234,212,.15)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font-size:44px;font-weight:800;letter-spacing:-.03em;margin:4px 0 2px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px dashed var(--border);font-size:15px}
+.row:last-of-type{border-bottom:none}
+.muted{color:var(--muted);font-size:13px;line-height:1.75}
+.status{border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;margin-top:14px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
+.status.ok{color:var(--accent);border-color:rgba(94,234,212,.35)}
+.status.warn{color:var(--warn);border-color:rgba(251,191,36,.35)}
+.status.bad{color:var(--bad);border-color:rgba(248,113,113,.35)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+button{padding:12px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text)}
+button.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#07130f;border:0}
+button:active{transform:translateY(1px)}
+details{margin-top:16px;border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:rgba(255,255,255,.02)}
+summary{cursor:pointer;font-weight:700}
+footer{margin-top:24px}
+code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<span class="badge">算法公开 · 实时汇率 · 核心计算永久免费 · 不收集卡号</span>
+<h1>AI 订阅真实成本计算器</h1>
+<p class="sub">标价不是到手价。选订阅、填你的卡费率，立刻算出预计实际扣款、续费前卡里至少留多少钱、还差多少。73 个热门平台预设，每个数字都能改。</p>
+<div class="grid">
+<section class="card" aria-label="输入">
+<label for="search">搜索平台</label>
+<input id="search" type="search" placeholder="输入 ChatGPT、Kling、Kimi…" autocomplete="off">
+<label for="plan">订阅方案（2026 年 12 月标价，可改）</label>
+<select id="plan">
+<optgroup label="对话助手">
+<option value="27.52|SGD">ChatGPT Plus · 新加坡 S$27.52</option>
+<option value="15.64|USD">ChatGPT Plus · 菲律宾约 $15.64</option>
+<option value="20|USD">ChatGPT Plus · 美国 $20</option>
+<option value="8|USD">ChatGPT Go · 美国 $8</option>
+<option value="100|USD">ChatGPT Pro 100 · 美国 $100</option>
+<option value="200|USD">ChatGPT Pro 200 · 美国 $200</option>
+<option value="17.71|USD">Claude Pro · 巴基斯坦约 $17.71</option>
+<option value="20|USD">Claude Pro · 美国 $20</option>
+<option value="100|USD">Claude Max · 美国 $100</option>
+<option value="200|USD">Claude Ultra · 美国 $200</option>
+<option value="10.62|USD">Google AI Pro · 土耳其约 $10.62</option>
+<option value="19.99|USD">Google AI Pro · 美国 $19.99</option>
+<option value="4.99|USD">Google AI Plus · 美国 $4.99</option>
+<option value="25.57|USD">SuperGrok · 土耳其约 $25.57</option>
+<option value="30|USD">SuperGrok · 美国 $30</option>
+<option value="15.64|USD">Perplexity Pro · 菲律宾约 $15.64</option>
+<option value="20|USD">Perplexity Pro · 美国 $20</option>
+<option value="19.99|USD">Poe Premium · $19.99</option>
+<option value="14.99|USD">Mistral Le Chat Pro · $14.99</option>
+<option value="20|USD">Manus · $20</option>
+<option value="24.99|USD">Genspark Plus · $24.99</option>
+</optgroup>
+<optgroup label="国产 AI">
+<option value="68|CNY">豆包专业版标准 · ¥68</option>
+<option value="200|CNY">豆包专业版加强 · ¥200</option>
+<option value="19|CNY">千问工作助理高级 · ¥19</option>
+<option value="49|CNY">千问工作助理精英 · ¥49</option>
+<option value="128|CNY">千问工作助理旗舰 · ¥128</option>
+<option value="49|CNY">Kimi Go · ¥49</option>
+<option value="99|CNY">Kimi Plus · ¥99</option>
+<option value="199|CNY">Kimi Pro · ¥199</option>
+<option value="19|USD">Kimi Plus 国际版 · $19</option>
+</optgroup>
+<optgroup label="编程工具">
+<option value="10|USD">GitHub Copilot Pro · $10</option>
+<option value="39|USD">GitHub Copilot Pro+ · $39</option>
+<option value="8|USD">Grok Build (原 Cursor) Plus · $8</option>
+<option value="30|USD">Grok Build (原 Cursor) Premium · $30</option>
+<option value="20|USD">Devin Desktop (原 Windsurf) Pro · $20</option>
+<option value="20|USD">Replit Core · $20</option>
+<option value="100|USD">Replit Pro · $100</option>
+<option value="25|USD">Lovable Pro · $25</option>
+<option value="50|USD">Lovable Business · $50</option>
+<option value="25|USD">Bolt.new Pro · $25</option>
+<option value="30|USD">v0 Plus · $30</option>
+<option value="20|USD">Base44 · $20</option>
+</optgroup>
+<optgroup label="图像生成">
+<option value="10|USD">Midjourney Basic · $10</option>
+<option value="30|USD">Midjourney Standard · $30</option>
+<option value="60|USD">Midjourney Pro · $60</option>
+<option value="12|USD">Leonardo Essential · $12</option>
+<option value="20|USD">Freepik Premium · $20</option>
+<option value="9|USD">Krea Basic · $9</option>
+<option value="18|USD">Canva Pro · $18</option>
+<option value="19.99|USD">Adobe Firefly Pro · $19.99</option>
+</optgroup>
+<optgroup label="视频生成">
+<option value="15|USD">Runway Standard · $15</option>
+<option value="35|USD">Runway Pro · $35</option>
+<option value="8.8|USD">Kling Standard · $8.80</option>
+<option value="30|USD">Luma Plus · $30</option>
+<option value="10|USD">Pika Starter · $10</option>
+<option value="14.99|USD">Hailuo Standard · $14.99</option>
+<option value="15|USD">Higgsfield Starter · $15</option>
+<option value="49|USD">Higgsfield Plus · $49</option>
+<option value="29|USD">HeyGen Creator · $29</option>
+<option value="29|USD">Synthesia Starter · $29</option>
+<option value="20|USD">InVideo Starter · $20</option>
+<option value="19.99|USD">CapCut Pro · $19.99</option>
+</optgroup>
+<optgroup label="音频与音乐">
+<option value="6|USD">ElevenLabs Starter · $6</option>
+<option value="22|USD">ElevenLabs Creator · $22</option>
+<option value="10|USD">Suno Pro · $10</option>
+<option value="30|USD">Suno Premier · $30</option>
+</optgroup>
+<optgroup label="办公与写作">
+<option value="12|USD">Notion Plus · $12</option>
+<option value="24|USD">Notion Business (含 AI) · $24</option>
+<option value="30|USD">Grammarly Pro · $30</option>
+<option value="12|USD">Gamma Plus · $12</option>
+<option value="69|USD">Jasper Pro · $69</option>
+<option value="29|USD">Copy.ai Chat · $29</option>
+<option value="19.99|USD">Microsoft 365 Premium · $19.99</option>
+</optgroup>
+<option value="custom|USD">自定义价格</option>
+</select>
+<div class="two">
+<div><label for="price">标价</label><input id="price" type="number" step="0.01" min="0" value="27.52"></div>
+<div><label for="rate">汇率（1 单位 = ? 美元）</label><input id="rate" type="number" step="0.0001" min="0" value="0.7712"></div>
+</div>
+<label for="card">付款方式预设（费率为常见值，可改）</label>
+<select id="card">
+<optgroup label="虚拟币卡 / 虚拟卡">
+<option value="0.8|1">MPChat 虚拟 Visa · 手续费 0.8% + 跨境费约 1%</option>
+<option value="0|1.7">Bitget Wallet Card · 非美元汇率费约 1.7%（返现另算）</option>
+<option value="1|1">其他虚拟卡 · 按约 2% 估算</option>
+</optgroup>
+<optgroup label="国内银行外币卡">
+<option value="0|1.5">Visa / 万事达双币卡 · 非美元兑换费 1.5%</option>
+<option value="0|0">Visa / 万事达全币种卡 · 免兑换费</option>
+<option value="0|0">银联通道 · 一般免货币转换费</option>
+<option value="0|1.5">美国运通 Amex · 非美元兑换费约 1.5%</option>
+<option value="0|1.5">JCB · 非美元兑换费约 1.5%</option>
+</optgroup>
+<optgroup label="国际信用卡 / 借记卡">
+<option value="2|1">Visa 信用卡（普通）· 境外费合计约 3%</option>
+<option value="2|1">万事达 Mastercard 信用卡（普通）· 境外费合计约 3%</option>
+<option value="0|0">Visa / 万事达旅行卡 · 免境外交易费</option>
+<option value="1.7|1">美国运通 Amex（普通）· 境外费约 2.7%</option>
+<option value="0|0">Discover · 多数免境外交易费</option>
+<option value="2|1">Visa / 万事达借记卡 · 境外费合计约 3%</option>
+</optgroup>
+<optgroup label="钱包与平台支付">
+<option value="0|0">Apple Pay / Google Pay · 按绑定卡费率（先选上面对应卡）</option>
+<option value="0|4">PayPal · 货币转换差价约 4%</option>
+<option value="0|0">支付宝 / 微信支付 · 人民币直付无转换费</option>
+<option value="0|0">App Store / Google Play 内购 · 按商店标价</option>
+<option value="0|0">礼品卡 / 余额支付 · 无额外费率</option>
+</optgroup>
+<option value="custom">自定义费率</option>
+</select>
+<div class="two">
+<div><label for="cardFee">卡手续费 %</label><input id="cardFee" type="number" step="0.01" min="0" value="0.8"></div>
+<div><label for="fxFee">跨境 / 汇率费 %</label><input id="fxFee" type="number" step="0.01" min="0" value="1"></div>
+</div>
+<div class="two">
+<div><label for="balance">卡 / 账户余额（美元等值）</label><input id="balance" type="number" step="0.01" min="0" value="8"></div>
+<div><label for="buffer">安全缓冲 %</label><input id="buffer" type="number" step="1" min="0" value="15"></div>
+</div>
+<label for="displayCur">显示货币（结果旁同步显示，可选你所在地区）</label>
+<select id="displayCur">
+<option value="CNY" selected>人民币 CNY</option>
+<option value="HKD">港币 HKD</option>
+<option value="TWD">新台币 TWD</option>
+<option value="SGD">新加坡元 SGD</option>
+<option value="USD">美元 USD</option>
+<option value="JPY">日元 JPY</option>
+<option value="KRW">韩元 KRW</option>
+<option value="EUR">欧元 EUR</option>
+<option value="GBP">英镑 GBP</option>
+<option value="AUD">澳元 AUD</option>
+<option value="CAD">加元 CAD</option>
+<option value="INR">印度卢比 INR</option>
+<option value="PHP">菲律宾比索 PHP</option>
+<option value="THB">泰铢 THB</option>
+<option value="MYR">马来西亚林吉特 MYR</option>
+<option value="IDR">印尼盾 IDR</option>
+<option value="VND">越南盾 VND</option>
+<option value="TRY">土耳其里拉 TRY</option>
+<option value="PKR">巴基斯坦卢比 PKR</option>
+<option value="AED">阿联酋迪拉姆 AED</option>
+</select>
+<label for="usdCny">汇率（1 美元 = ? 显示货币，实时获取，可改）</label>
+<input id="usdCny" type="number" step="0.0001" min="0" value="6.692">
+<p class="muted" id="fxStatus">汇率：正在获取实时汇率…</p>
+<label for="promo">优惠活动预设</label>
+<select id="promo">
+<option value="0|0">无优惠</option>
+<option value="1|0">免费试用 1 个月</option>
+<option value="3|0">免费 3 个月</option>
+<option value="4|0">免费 4 个月（如 ChatGPT 学生活动，已结束）</option>
+<option value="12|0">免费 12 个月（如 Google 学生活动）</option>
+<option value="0|50">学生优惠 5 折（如 Perplexity Education Pro）</option>
+<option value="0|17">年付优惠约 83 折（如 Claude Pro 年付）</option>
+<option value="0|20">年付优惠 8 折（如 Midjourney / Suno 年付）</option>
+<option value="custom">自定义优惠</option>
+</select>
+<div class="two">
+<div><label for="freeMonths">免费月数</label><input id="freeMonths" type="number" step="1" min="0" max="12" value="0"></div>
+<div><label for="discount">折扣 %（如 5 折填 50）</label><input id="discount" type="number" step="1" min="0" max="100" value="0"></div>
+</div>
+<label for="renewal">下次续费日期（可选，用于提醒和倒计时）</label>
+<input id="renewal" type="date">
+</section>
+<section class="card result" aria-label="结果">
+<div class="muted">预计实际扣款</div>
+<div class="big" id="total">$0.00</div>
+<div class="muted" id="totalCny" style="font-size:16px;margin-bottom:6px">约 ¥0.00</div>
+<div class="row"><span>标价换算</span><strong id="base">$0.00</strong></div>
+<div class="row"><span>卡手续费</span><strong id="cardCost">$0.00</strong></div>
+<div class="row"><span>跨境 / 汇率费</span><strong id="fxCost">$0.00</strong></div>
+<div class="row"><span>建议预留余额（含缓冲）</span><strong id="target">$0.00</strong></div>
+<div class="row"><span>还需充值</span><strong id="topup">$0.00</strong></div>
+<div class="row"><span>一年总成本</span><strong id="yearly">$0.00</strong></div>
+<div class="row"><span>首年总成本（含优惠）</span><strong id="firstYear">$0.00</strong></div>
+<div class="row"><span>首年月均</span><strong id="effMonthly">$0.00</strong></div>
+<div class="row" id="countdownRow" hidden><span>距续费</span><strong id="countdown">—</strong></div>
+<details open>
+<summary>多种付款方式比价（同一订阅）</summary>
+<div id="compare"></div>
+<p class="muted">按各预设常见费率估算，返现、积分和年费未计入。你的卡费率不同时，以上方自定义结果为准。</p>
+</details>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="btns">
+<button class="primary" id="copy" type="button">复制结果</button>
+<button id="share" type="button">复制分享链接</button>
+<button id="ics" type="button">导出续费提醒 (.ics)</button>
+<button id="reset" type="button">恢复示例</button>
+</div>
+<details>
+<summary>当前优惠活动（2026 年 12 月核对）</summary>
+<p class="muted">
+· Google 学生活动：美国大学生 Google AI Pro 免费 12 个月，其他 140+ 国家/地区 AI Plus 免费 12 个月，2026-12-31 前领取，需绑卡、到期自动续费，记得提前取消。<br>
+· GitHub Copilot Student：认证学生免费（非 Pro 版，每月有额度）。<br>
+· Perplexity Education Pro：学生/教师 $10/月（原价 $20）。<br>
+· Mistral Pro 学生价 $5.99/月（原价 $14.99）。<br>
+· Microsoft 365 Personal 学生价 $4.99/月（约 5 折）。<br>
+· Notion Education：学校邮箱认证，Plus 功能免费（AI 权益以官网为准）。<br>
+· Claude：无个人学生优惠，只有学校统一采购；年付 $200（约 $17/月）。<br>
+· ChatGPT Plus 学生免费 4 个月：仅美国大学生，领取已于 2026-10-31 截止，不要信网上的「优惠码」。<br>
+活动资格、地区和截止日期以各平台官网为准，免费活动大多要绑卡并自动续费。
+</p>
+</details>
+<details>
+<summary>算法和数据说明</summary>
+<p class="muted">预计扣款 = 标价 × 汇率 ×（1 + 卡手续费 + 跨境费）。建议余额 = 预计扣款 ×（1 + 安全缓冲）。预设为 2026 年 12 月各平台月付标价，便宜地区为折算美元约数，可能已变化；费率以你的卡片条款为准。结果是估算，不是承诺，以扣款日账单为准。</p>
+<p class="muted">纯前端运行：只联网获取公开汇率，不收集卡号、不上传你的输入。分享链接只编码你填的数字。Pro 版规划中（多订阅管理 + 续费提醒）：首发 ¥19 终身，功能补齐后 ¥29，已买不补差价；核心计算永久免费。</p>
+</details>
+</section>
+</div>
+<footer class="muted">请遵守各服务商的地区与付款条款。本工具只帮你算账，不代充、不卖账号。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toFixed(2);
+const cnyRate=()=>parseFloat(document.getElementById('usdCny').value)||6.692;
+const symbols={CNY:'¥',HKD:'HK$',TWD:'NT$',SGD:'S$',USD:'$',JPY:'¥',KRW:'₩',EUR:'€',GBP:'£',AUD:'A$',CAD:'C$',INR:'₹',PHP:'₱',THB:'฿',MYR:'RM',IDR:'Rp',VND:'₫',TRY:'₺',PKR:'Rs',AED:'د.إ'};
+const money2=n=>{const c=document.getElementById('displayCur').value;return c==='USD'?money(n):money(n)+'（约 '+(symbols[c]||'')+(n*cnyRate()).toFixed(2)+' '+c+'）';};
+const fields=['price','rate','cardFee','fxFee','balance','buffer','renewal','freeMonths','discount','usdCny'];
+function calc(){
+  const price=Math.max(0,parseFloat($('price').value)||0), rate=Math.max(0,parseFloat($('rate').value)||0);
+  const cardFee=Math.max(0,parseFloat($('cardFee').value)||0)/100, fxFee=Math.max(0,parseFloat($('fxFee').value)||0)/100;
+  const balance=Math.max(0,parseFloat($('balance').value)||0), buffer=Math.max(0,parseFloat($('buffer').value)||0)/100;
+  const base=price*rate, cardCost=base*cardFee, fxCost=base*fxFee;
+  const total=base+cardCost+fxCost, target=total*(1+buffer);
+  const topup=Math.max(0,target-balance);
+  $('base').textContent=money2(base); $('cardCost').textContent=money2(cardCost);
+  $('fxCost').textContent=money2(fxCost); $('total').textContent=money(total);
+  $('totalCny').textContent=$('displayCur').value==='USD'?'显示货币：美元':money2(total).replace(money(total),'').replace(/[（）]/g,'')+'（汇率 '+cnyRate()+'）';
+  $('target').textContent=money2(target); $('topup').textContent=money2(topup);
+  $('yearly').textContent=money2(total*12);
+  const freeMonths=Math.min(12,Math.max(0,parseFloat($('freeMonths').value)||0));
+  const discount=Math.min(100,Math.max(0,parseFloat($('discount').value)||0))/100;
+  const firstYear=total*(12-freeMonths)*(1-discount);
+  $('firstYear').textContent=money2(firstYear);
+  $('effMonthly').textContent=money2(firstYear/12);
+
+  const s=$('status');
+  if(balance>=target){s.textContent='余额充足，续费前不用再充值。';s.className='status ok';}
+  else if(balance>=total){s.textContent='够扣这次，但没有安全缓冲，汇率一涨就可能扣款失败。建议再充 '+money2(topup)+'。';s.className='status warn';}
+  else{s.textContent='余额不足。续费前至少再充 '+money2(topup)+'，否则可能扣款失败并产生罚金。';s.className='status bad';}
+  const d=$('renewal').value;
+  if(d){
+    const days=Math.ceil((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/86400000);
+    $('countdownRow').hidden=false;
+    $('countdown').textContent=days<0?'已过 '+Math.abs(days)+' 天':days===0?'今天':days+' 天';
+  }else{$('countdownRow').hidden=true;}
+
+  const methods=[
+    ['全币种卡 / 银联 / 支付宝',0],['MPChat 虚拟卡',1.8],['Bitget Wallet Card',1.7],
+    ['国内双币卡 Visa/万事达',1.5],['Visa/万事达普通信用卡',3],['Amex 普通卡',2.7],['PayPal 换汇',4]
+  ];
+  const totals=methods.map(([n,f])=>[n,base*(1+f/100)]);
+  const cheapest=Math.min(...totals.map(t=>t[1]));
+  $('compare').innerHTML=totals.sort((a,b)=>a[1]-b[1]).map(([n,t])=>
+    '<div class="row"><span>'+n+(t===cheapest?' · 最便宜':'')+'</span><strong>'+money2(t)+
+    (t>cheapest?' <span class="muted">(+'+money(t-cheapest)+')</span>':'')+'</strong></div>').join('');
+  return {total,target,topup};
+}
+function applyPlan(){
+  const [price,currency]=$('plan').value.split('|');
+  if(price==='custom'){calc();return;}
+  $('price').value=price;
+  if(liveRates&&liveRates[currency]){$('rate').value=(1/liveRates[currency]).toFixed(4);}
+  else{$('rate').value=currency==='SGD'?'0.7712':currency==='CNY'?'0.15':'1';}
+  calc();
+}
+const fallbackRates={CNY:6.692,HKD:7.8,TWD:31.5,SGD:1.297,USD:1,JPY:155,KRW:1450,EUR:0.92,GBP:0.79,AUD:1.52,CAD:1.4,INR:89,PHP:58,THB:32,MYR:4.1,IDR:16700,VND:26300,TRY:42,PKR:280,AED:3.6725};
+$('plan').addEventListener('change',applyPlan);
+$('card').addEventListener('change',e=>{
+  if(e.target.value==='custom')return;
+  const [f,x]=e.target.value.split('|'); $('cardFee').value=f; $('fxFee').value=x; calc();
+});
+
+
+$('displayCur').addEventListener('change',()=>{
+  const c=$('displayCur').value;
+  if(liveRates&&liveRates[c])$('usdCny').value=liveRates[c].toFixed(4);
+  else if(fallbackRates[c])$('usdCny').value=fallbackRates[c];
+  calc();
+});
+$('promo').addEventListener('change',e=>{
+  if(e.target.value==='custom')return;
+  const [fm,d]=e.target.value.split('|'); $('freeMonths').value=fm; $('discount').value=d; calc();
+});
+$('search').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('#plan optgroup').forEach(g=>{
+    let any=false;
+    g.querySelectorAll('option').forEach(o=>{const show=!q||o.textContent.toLowerCase().includes(q);o.hidden=!show;if(show)any=true;});
+    g.hidden=!any;
+  });
+});
+fields.forEach(id=>$(id).addEventListener('input',calc));
+async function copyText(text,btn,label){
+  try{await navigator.clipboard.writeText(text);btn.textContent='已复制';}
+  catch{btn.textContent='复制失败';}
+  setTimeout(()=>btn.textContent=label,1600);
+}
+$('copy').addEventListener('click',e=>{
+  const r=calc(); const name=$('plan').selectedOptions[0].textContent;
+  copyText(name+'：预计扣款 '+money2(r.total)+'，建议预留余额 '+money2(r.target)+'，还需充值 '+money2(r.topup)+'。',e.target,'复制结果');
+});
+$('share').addEventListener('click',e=>{
+  const p=new URLSearchParams();
+  fields.forEach(id=>{if($(id).value)p.set(id,$(id).value);});
+  p.set('planIndex',$('plan').selectedIndex); p.set('cardIndex',$('card').selectedIndex);
+  p.set('promoIndex',$('promo').selectedIndex); p.set('cur',$('displayCur').value);
+  copyText(location.origin+location.pathname+'?'+p.toString(),e.target,'复制分享链接');
+});
+$('ics').addEventListener('click',()=>{
+  const d=$('renewal').value; const r=calc();
+  if(!d){alert('先填下次续费日期');return;}
+  const dt=d.replaceAll('-','');
+  const end=new Date(d+'T00:00:00'); end.setDate(end.getDate()+1);
+  const dtEnd=end.getFullYear()+String(end.getMonth()+1).padStart(2,'0')+String(end.getDate()).padStart(2,'0');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ai-subscription-true-cost//CN','BEGIN:VEVENT',
+  'UID:'+Date.now()+'@ai-subscription-true-cost','DTSTART;VALUE=DATE:'+dt,'DTEND;VALUE=DATE:'+dtEnd,
+  'SUMMARY:AI 订阅续费前检查卡余额','DESCRIPTION:预计扣款 '+money(r.total)+'，建议卡内余额 '+money(r.target)+'。',
+  'BEGIN:VALARM','TRIGGER:-P3D','ACTION:DISPLAY','DESCRIPTION:3 天后 AI 订阅续费，检查虚拟卡余额','END:VALARM',
+  'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  a.download='ai-subscription-renewal.ics'; a.click(); URL.revokeObjectURL(a.href);
+});
+$('reset').addEventListener('click',()=>{
+  $('plan').selectedIndex=0; $('card').selectedIndex=0; $('promo').selectedIndex=0; $('displayCur').value='CNY'; $('search').value=''; $('freeMonths').value='0'; $('discount').value='0';
+  $('cardFee').value='0.8'; $('fxFee').value='1'; $('balance').value='8'; $('buffer').value='15'; $('renewal').value='';
+  $('usdCny').value=(liveRates&&liveRates.CNY)?liveRates.CNY.toFixed(4):fallbackRates.CNY;
+  document.querySelectorAll('#plan option,#plan optgroup').forEach(o=>o.hidden=false);
+  applyPlan();
+});
+
+let liveRates=null; const hasSharedParams=!!location.search; let userTouched=false;
+document.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',()=>userTouched=true);el.addEventListener('change',()=>userTouched=true);});
+async function loadRates(){
+  try{
+    const r=await fetch('https://open.er-api.com/v6/latest/USD');
+    const d=await r.json();
+    if(d.result!=='success'||!d.rates)throw new Error('bad');
+    liveRates=d.rates;
+    const when=new Date(d.time_last_update_utc).toLocaleString('zh-CN',{hour12:false});
+    $('fxStatus').textContent='汇率：实时汇率已更新（'+when+'，来源 ExchangeRate-API，每日更新）。可手动改，改后按你填的算。';
+    if(hasSharedParams||userTouched){calc();return;}
+    const dc=$('displayCur').value; if(d.rates[dc])$('usdCny').value=d.rates[dc].toFixed(4);
+    applyPlan();
+  }catch(e){
+    $('fxStatus').textContent='汇率：实时汇率获取失败，暂用预设值（美元兑人民币 6.7），可手动改。';
+    calc();
+  }
+}
+(function init(){
+  const p=new URLSearchParams(location.search);
+  if(p.get('planIndex')!==null){const i=parseInt(p.get('planIndex'),10);if(i>=0&&i<$('plan').options.length)$('plan').selectedIndex=i;}
+  else if(p.get('plan')){const v=p.get('plan');const o=[...$('plan').options].find(o=>o.value===v);if(o)$('plan').value=v;}
+  if(p.get('cardIndex')!==null){const i=parseInt(p.get('cardIndex'),10);if(i>=0&&i<$('card').options.length)$('card').selectedIndex=i;}
+  else if(p.get('card')){const o=[...$('card').options].find(o=>o.value===p.get('card'));if(o)$('card').value=p.get('card');}
+  if(p.get('promoIndex')!==null){const i=parseInt(p.get('promoIndex'),10);if(i>=0&&i<$('promo').options.length)$('promo').selectedIndex=i;}
+  else if(p.get('promo')){const i=parseInt(p.get('promo'),10);if(i>=0&&i<$('promo').options.length)$('promo').selectedIndex=i;}
+  fields.forEach(id=>{if(p.get(id))$(id).value=p.get(id);});
+  if(p.get('cur')&&[...$('displayCur').options].some(o=>o.value===p.get('cur')))$('displayCur').value=p.get('cur');
+  if(!p.toString())applyPlan(); else calc();
+  loadRates();
+})();
+</script>
+</body>
+</html>
