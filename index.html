@@ -49,7 +49,7 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
 <main>
 <span class="badge">算法公开 · 实时汇率 · 核心计算永久免费 · 不收集卡号</span>
 <h1>AI 订阅真实成本计算器</h1>
-<p class="sub">标价不是到手价。选订阅、填你的卡费率，立刻算出预计实际扣款、续费前卡里至少留多少钱、还差多少。73 个热门平台预设，每个数字都能改。</p>
+<p class="sub">标价不是到手价。选订阅、选付款方式、填余额，立刻算出预计扣多少、卡里至少留多少。73 个平台预设，高级选项里每个数字都能改。</p>
 <div class="grid">
 <section class="card" aria-label="输入">
 <label for="search">搜索平台</label>
@@ -145,10 +145,6 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
 </optgroup>
 <option value="custom|USD">自定义价格</option>
 </select>
-<div class="two">
-<div><label for="price">标价</label><input id="price" type="number" step="0.01" min="0" value="27.52"></div>
-<div><label for="rate">汇率（1 单位 = ? 美元）</label><input id="rate" type="number" step="0.0001" min="0" value="0.7712"></div>
-</div>
 <label for="card">付款方式预设（费率为常见值，可改）</label>
 <select id="card">
 <optgroup label="虚拟币卡 / 虚拟卡">
@@ -180,14 +176,18 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
 </optgroup>
 <option value="custom">自定义费率</option>
 </select>
+<label for="balance">卡 / 账户余额（美元等值）</label><input id="balance" type="number" step="0.01" min="0" value="8">
+<details>
+<summary>高级选项（标价、费率、货币、优惠、续费日期）</summary>
+<div class="two">
+<div><label for="price">标价</label><input id="price" type="number" step="0.01" min="0" value="27.52"></div>
+<div><label for="rate">汇率（1 单位 = ? 美元）</label><input id="rate" type="number" step="0.0001" min="0" value="0.7712"></div>
+</div>
 <div class="two">
 <div><label for="cardFee">卡手续费 %</label><input id="cardFee" type="number" step="0.01" min="0" value="0.8"></div>
 <div><label for="fxFee">跨境 / 汇率费 %</label><input id="fxFee" type="number" step="0.01" min="0" value="1"></div>
 </div>
-<div class="two">
-<div><label for="balance">卡 / 账户余额（美元等值）</label><input id="balance" type="number" step="0.01" min="0" value="8"></div>
-<div><label for="buffer">安全缓冲 %</label><input id="buffer" type="number" step="1" min="0" value="15"></div>
-</div>
+<label for="buffer">安全缓冲 %</label><input id="buffer" type="number" step="1" min="0" value="15">
 <label for="displayCur">显示货币（结果旁同步显示，可选你所在地区）</label>
 <select id="displayCur">
 <option value="CNY" selected>人民币 CNY</option>
@@ -232,6 +232,7 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
 </div>
 <label for="renewal">下次续费日期（可选，用于提醒和倒计时）</label>
 <input id="renewal" type="date">
+</details>
 </section>
 <section class="card result" aria-label="结果">
 <div class="muted" id="totalLabel">预计实际扣款</div>
@@ -243,10 +244,10 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
 <div class="row"><span>建议预留余额（含缓冲）</span><strong id="target">$0.00</strong></div>
 <div class="row"><span>还需充值</span><strong id="topup">$0.00</strong></div>
 <div class="row"><span>一年总成本</span><strong id="yearly">$0.00</strong></div>
-<div class="row"><span>首年总成本（含优惠）</span><strong id="firstYear">$0.00</strong></div>
-<div class="row"><span>首年月均</span><strong id="effMonthly">$0.00</strong></div>
+<div class="row" id="firstYearRow"><span>首年总成本（含优惠）</span><strong id="firstYear">$0.00</strong></div>
+<div class="row" id="effRow"><span>首年月均</span><strong id="effMonthly">$0.00</strong></div>
 <div class="row" id="countdownRow" hidden><span>距续费</span><strong id="countdown">—</strong></div>
-<details open>
+<details>
 <summary>多种付款方式比价（同一订阅）</summary>
 <div id="compare"></div>
 <p class="muted">按各预设常见费率估算，返现、积分和年费未计入。你的卡费率不同时，以上方自定义结果为准。</p>
@@ -303,6 +304,7 @@ function calc(){
   const freeMonths=Math.min(12,Math.max(0,parseFloat($('freeMonths').value)||0));
   const discount=Math.min(100,Math.max(0,parseFloat($('discount').value)||0))/100;
   const firstYear=total*(12-freeMonths)*(1-discount);
+  $('firstYearRow').hidden=!(freeMonths>0||discount>0); $('effRow').hidden=!(freeMonths>0||discount>0);
   $('totalLabel').textContent=(freeMonths>0||discount>0)?'预计实际扣款（优惠前，优惠见首年成本）':'预计实际扣款';
   $('firstYear').textContent=money2(firstYear);
   $('effMonthly').textContent=money2(firstYear/12);
