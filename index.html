@@ -12,7 +12,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e13'/%3E%3Ctext x='32' y='43' font-size='34' text-anchor='middle' fill='%235eead4' font-family='Arial' font-weight='bold'%3E$%3C/text%3E%3C/svg%3E">
 <style>
 :root{color-scheme:dark;--bg:#0b0e13;--card:#141922;--card2:#10141c;--text:#f2f4f8;--muted:#98a2b3;--accent:#5eead4;--accent2:#a3e635;--border:#232b3a;--warn:#fbbf24;--bad:#f87171}
-*{box-sizing:border-box}
+*{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(900px 420px at 50% -120px,rgba(94,234,212,.14),transparent 60%),var(--bg);color:var(--text)}
 main{max-width:960px;margin:0 auto;padding:36px 18px 60px}
 .badge{display:inline-block;font-size:12px;color:var(--accent);border:1px solid rgba(94,234,212,.4);border-radius:999px;padding:4px 10px;margin-bottom:14px}
@@ -28,7 +28,7 @@ input,select{width:100%;padding:11px 12px;border-radius:11px;border:1px solid va
 input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(94,234,212,.15)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .big{font-size:44px;font-weight:800;letter-spacing:-.03em;margin:4px 0 2px;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px dashed var(--border);font-size:15px}
+.row{display:flex;justify-content:space-between;gap:16px;}.row span{flex:1}.row strong{text-align:right;white-space:nowrap}padding:10px 0;border-bottom:1px dashed var(--border);font-size:15px}
 .row:last-of-type{border-bottom:none}
 .muted{color:var(--muted);font-size:13px;line-height:1.75}
 .status{border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;margin-top:14px;background:rgba(255,255,255,.04);border:1px solid var(--border)}
@@ -234,7 +234,7 @@ code{background:rgba(255,255,255,.07);padding:1px 6px;border-radius:6px}
 <input id="renewal" type="date">
 </section>
 <section class="card result" aria-label="结果">
-<div class="muted">预计实际扣款</div>
+<div class="muted" id="totalLabel">预计实际扣款</div>
 <div class="big" id="total">$0.00</div>
 <div class="muted" id="totalCny" style="font-size:16px;margin-bottom:6px">约 ¥0.00</div>
 <div class="row"><span>标价换算</span><strong id="base">$0.00</strong></div>
@@ -286,7 +286,7 @@ const $=id=>document.getElementById(id);
 const money=n=>'$'+n.toFixed(2);
 const cnyRate=()=>parseFloat(document.getElementById('usdCny').value)||6.692;
 const symbols={CNY:'¥',HKD:'HK$',TWD:'NT$',SGD:'S$',USD:'$',JPY:'¥',KRW:'₩',EUR:'€',GBP:'£',AUD:'A$',CAD:'C$',INR:'₹',PHP:'₱',THB:'฿',MYR:'RM',IDR:'Rp',VND:'₫',TRY:'₺',PKR:'Rs',AED:'د.إ'};
-const money2=n=>{const c=document.getElementById('displayCur').value;return c==='USD'?money(n):money(n)+'（约 '+(symbols[c]||'')+(n*cnyRate()).toFixed(2)+' '+c+'）';};
+const money2=n=>{const c=document.getElementById('displayCur').value;return c==='USD'?money(n):money(n)+'（约 '+(symbols[c]||'')+(n*cnyRate()).toFixed(2)+'）';};
 const fields=['price','rate','cardFee','fxFee','balance','buffer','renewal','freeMonths','discount','usdCny'];
 function calc(){
   const price=Math.max(0,parseFloat($('price').value)||0), rate=Math.max(0,parseFloat($('rate').value)||0);
@@ -303,6 +303,7 @@ function calc(){
   const freeMonths=Math.min(12,Math.max(0,parseFloat($('freeMonths').value)||0));
   const discount=Math.min(100,Math.max(0,parseFloat($('discount').value)||0))/100;
   const firstYear=total*(12-freeMonths)*(1-discount);
+  $('totalLabel').textContent=(freeMonths>0||discount>0)?'预计实际扣款（优惠前，优惠见首年成本）':'预计实际扣款';
   $('firstYear').textContent=money2(firstYear);
   $('effMonthly').textContent=money2(firstYear/12);
 
@@ -325,7 +326,7 @@ function calc(){
   const cheapest=Math.min(...totals.map(t=>t[1]));
   $('compare').innerHTML=totals.sort((a,b)=>a[1]-b[1]).map(([n,t])=>
     '<div class="row"><span>'+n+(t===cheapest?' · 最便宜':'')+'</span><strong>'+money2(t)+
-    (t>cheapest?' <span class="muted">(+'+money(t-cheapest)+')</span>':'')+'</strong></div>').join('');
+    (t>cheapest?' <span class="muted">(+'+money(Math.round(t*100)/100-Math.round(cheapest*100)/100)+')</span>':'')+'</strong></div>').join('');
   return {total,target,topup};
 }
 function applyPlan(){
@@ -411,7 +412,7 @@ async function loadRates(){
     if(d.result!=='success'||!d.rates)throw new Error('bad');
     liveRates=d.rates;
     const when=new Date(d.time_last_update_utc).toLocaleString('zh-CN',{hour12:false});
-    $('fxStatus').textContent='汇率：实时汇率已更新（'+when+'，来源 ExchangeRate-API，每日更新）。可手动改，改后按你填的算。';
+    $('fxStatus').textContent='汇率：实时汇率已更新（北京时间 '+when+'，来源 ExchangeRate-API，每日更新）。可手动改，改后按你填的算。';
     if(hasSharedParams||userTouched){calc();return;}
     const dc=$('displayCur').value; if(d.rates[dc])$('usdCny').value=d.rates[dc].toFixed(4);
     applyPlan();
